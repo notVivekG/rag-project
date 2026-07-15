@@ -1,0 +1,72 @@
+# ==========================================
+# Environment Variables & Secrets (CRITICAL)
+# ==========================================
+# Contains API keys for LLM providers (OpenAI, Anthropic) or Vector DB connections
+.env
+.env.local
+.env.*.local
+*.env
+*.pem
+*.key
+
+# ==========================================
+# Python & Virtual Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Vector Databases & Local Storage
+# ==========================================
+# Prevents committing heavy, locally stored vector indexes/databases
+data/
+*.db
+*.sqlite
+# ChromaDB default local directory
+.chroma/
+chroma_db/
+# FAISS index files
+*.faiss
+*.index
+# Milvus / Qdrant local storage data directories
+storage/
+vector_storage/
+
+# ==========================================
+# Large Language Models / Heavy Weights
+# ==========================================
+# In case you download open-source models (like Llama, Mistral) locally
+models/
+*.bin
+*.gguf
+*.onnx
+*.pkl
+
+# ==========================================
+# Application Logs & Heavy Outputs
+# ==========================================
+*.log
+logs/
+output/
+downloads/
+
+# ==========================================
+# OS & IDE Specific
+# ==========================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
