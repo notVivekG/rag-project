@@ -40,27 +40,7 @@ system_instruction = (
     "'I am sorry, but that information is not available in the provided document.'"
 )
 
-while True:
-
-    user_question = input("\nAsk a question (type 'exit' to quit): ")
-
-    if user_question.lower() == "exit":
-        print("\nGoodbye!")
-        break
-
-    query_vector = model.encode(user_question).tolist()
-
-    results = collection.query(
-        query_embeddings=[query_vector],
-        n_results=5
-    )
-
-    if not results["documents"][0]:
-        print("No relevant information found.")
-        continue
-
-    retrieved_context = "\n\n".join(results["documents"][0])
-
+def prompt_builder(retrieved_context, question):
     prompt = f"""
 Context:
 -------------------------
@@ -68,20 +48,37 @@ Context:
 -------------------------
 
 User Question:
-{user_question}
+{question}
 
 Answer:
 """
 
+    return prompt
+
+def ask_question(question):
+    
+    query_vector = model.encode(question).tolist()
+
+    result = collection.query(
+        query_embeddings=[query_vector],
+        n_results=5
+    )
+
+    if not result["documents"][0]:
+        print("No relevant information found")
+        return 
+    
+    retrieved_context = "\n\n".join(result["documents"][0])
+
+    dynamic_prompt = prompt_builder(retrieved_context, question)
+
     response = ai_client.models.generate_content(
         model="gemini-3.1-flash-lite",
-        contents=prompt,
+        contents=dynamic_prompt,
         config=types.GenerateContentConfig(
             system_instruction=system_instruction,
             temperature=0.2
         )
     )
 
-    print("\n" + "=" * 60)
-    print(response.text)
-    print("=" * 60)
+    return {"answer": response.text}
