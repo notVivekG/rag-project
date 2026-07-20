@@ -61,13 +61,25 @@ def ask_question(question):
 
     result = collection.query(
         query_embeddings=[query_vector],
-        n_results=5
+        n_results=5,
+        include=["documents", "distances", "metadatas"]
     )
 
     if not result["documents"][0]:
         print("No relevant information found")
         return 
     
+    sources = [
+        {
+            "document": result["metadatas"][0][i]["document"],
+            "chunk_id": result["ids"][0][i],
+            "chunk_index": result["metadatas"][0][i]["chunk_index"],
+            "score": result["distances"][0][i],
+            "text": result["documents"][0][i],
+        }
+        for i in range(len(result["documents"][0]))
+    ]
+
     retrieved_context = "\n\n".join(result["documents"][0])
 
     dynamic_prompt = prompt_builder(retrieved_context, question)
@@ -81,4 +93,7 @@ def ask_question(question):
         )
     )
 
-    return {"answer": response.text}
+    return {
+        "answer": response.text,
+        "sources": sources
+    }

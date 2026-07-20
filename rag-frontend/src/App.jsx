@@ -1,29 +1,49 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { askQuestion } from './services/api'
 
 function App() {
   const [question, setQuestion] = useState("")
-  const [answer, setAnswer] = useState("")
   const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState([])
   const [error, setError] = useState("")
+  const chatStartRef = useRef(null)
+
+  useEffect(()=>{
+    chatStartRef.current?.scrollIntoView({
+      behavior : "smooth",
+    })
+  }, [message])
+
 
   const handleUserQuestion = async (e) => {
     e.preventDefault();
 
     if(!question.trim()){
-      alert("Please enter a question.");
+      setError("Please enter a question.");
       return 
     } 
 
     try {
-      setQuestion(question)
-      setAnswer("")
+      setError("")
       setLoading(true)
 
       const data = await askQuestion(question);
-      
-      setAnswer(data.answer);
+
+      setMessage((previous) => [
+        ...previous,
+        {
+          role : "user",
+          content : question,
+        },
+        {
+          role : "assistant",
+          content : data.answer,
+          source : data.sources || []
+        }
+      ])
+
+      setQuestion("")
     } catch (err) {
       setError(err.message || "Failed to reach Backend Server")
     } finally {
@@ -72,23 +92,80 @@ function App() {
       </button>
       </form>
 
+      {error && (
+        <div style={{
+            marginTop: "20px",
+            padding: "12px",
+            backgroundColor: "#ffe6e6",
+            color: "#b00020",
+            border: "1px solid #ffb3b3",
+            borderRadius: "6px",
+        }}>
+          {error}
+        </div>
+      )}
+
       <div
         style={{
           marginTop: "30px",
           padding: "20px",
           border: "1px solid #ccc",
           borderRadius: "8px",
-          minHeight: "100px",
+          height: "400px",
+          overflowY: "auto",
         }}
       >
-        {error && <div style={{ color: "red", marginBottom: "10px" }}>⚠️ Error: {error}</div>}
-        <h3>Answer</h3>
+        {
+          message.length === 0 ? (<p>No conversation yet...</p>) :
+          (
+            message.map((item, index) => (
+              <div 
+              key={index} 
+              ref={(el) => (chatStartRef.current = el)} 
+              style={{marginBottom : "20px"}}
+              >
+                
+                <strong>
+                  {item.role === "user" ? "You" : "AI"}
+                </strong>
+                <ReactMarkdown>
+                  {item.content}
+                </ReactMarkdown>
 
-        {answer ? (
-          <ReactMarkdown>{answer}</ReactMarkdown>
-        ) : (
-          <p>No answer yet. Ask a question above.</p>
-        )}
+                {item.role === "assistant" && 
+                  (
+                    <>
+                    {item.source && item.source.length > 0 ? 
+                      (
+                        <>
+                          <h4>Sources</h4>
+                          <ul>
+                            {item.source.map((source, srcIndex) => (
+                              <li key={srcIndex}>
+                                <strong>{source.document}</strong>
+                                <br />
+                                Chunk Id: {source.chunk_index}
+                                <br />
+                                Score: {source.score.toFixed(3)}
+                                <br />
+                                {source.text}
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      ) : 
+                      (<p>No sources retrieved</p>) 
+                    }
+                    </>
+                  )
+                }
+
+                <hr />
+              </div>
+            ))
+          )
+        }
+        
       </div>
     </div>
   );
