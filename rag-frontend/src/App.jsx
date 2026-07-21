@@ -51,82 +51,62 @@ function App() {
     }
   };
 
+  function clearConversation() {
+    setMessage([]);
+    setQuestion("");
+    setError("");
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 flex justify-center py-10 px-4">
-      <div className="w-full max-w-4xl bg-white rounded-2xl shadow-lg flex flex-col overflow-hidden">
+      <div className="w-full max-w-4xl bg-white rounded-none sm:rounded-2xl shadow-lg flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="border-b px-8 py-6">
-          <h1 className="text-3xl font-bold text-slate-800">
-            Resume RAG Assistant
-          </h1>
+        <header className="border-b px-8 py-6 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-800">
+              Resume RAG Assistant
+            </h1>
 
-          <p className="text-gray-500 mt-2">
-            Ask questions grounded in your indexed resume.
-          </p>
+            <p className="text-sm md:text-base text-gray-500 mt-2">
+              Ask questions grounded in your indexed resume.
+            </p>
+          </div>
+
+          <button
+            onClick={clearConversation}
+            disabled={message.length === 0}
+            className="
+              rounded-lg
+              border
+              border-red-300
+              px-4
+              py-2
+              text-red-600
+              hover:bg-red-50
+              disabled:opacity-40
+              disabled:cursor-not-allowed
+              transition
+            "
+          >
+            Clear Chat
+          </button>
         </header>
 
-        {/* Form */}
-        <div className="p-6">
-          <form onSubmit={handleUserQuestion}>
-            <label
-              htmlFor="question-input"
-              className="block mb-3 font-semibold text-slate-700"
-            >
-              Ask a Question
-            </label>
-
-            <input
-              id="question-input"
-              type="text"
-              placeholder="Ask a question..."
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              className="
-                w-full
-                rounded-xl
-                border
-                border-gray-300
-                px-4
-                py-3
-                focus:outline-none
-                focus:ring-2
-                focus:ring-blue-500
-              "
-            />
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="
-                mt-4
-                rounded-xl
-                bg-blue-600
-                px-6
-                py-3
-                text-white
-                font-medium
-                hover:bg-blue-700
-                disabled:bg-gray-400
-                transition
-              "
-            >
-              {loading ? "Loading..." : "Ask"}
-            </button>
-          </form>
-
-          {error && (
-            <div className="mt-5 rounded-lg border border-red-300 bg-red-100 px-4 py-3 text-red-700">
-              {error}
-            </div>
-          )}
-        </div>
 
         {/* Chat Area */}
         <div className="flex-1 border-t bg-slate-50 p-6 h-[500px] overflow-y-auto">
           {message.length === 0 ? (
-            <p className="text-center text-gray-500">
-              No conversation yet...
-            </p>
+            <div className="flex h-full items-center justify-center">
+              <div className="text-center">
+                <h2 className="text-xl font-semibold text-slate-700">
+                  Start a Conversation
+                </h2>
+
+                <p className="mt-2 text-gray-500">
+                  Ask anything about your resume.
+                </p>
+              </div>
+            </div>
           ) : (
             message.map((item, index) => (
               <div
@@ -138,7 +118,7 @@ function App() {
                 }`}
               >
                 <div
-                  className={`max-w-[75%] rounded-2xl px-5 py-4 shadow-md ${
+                  className={`max-w-[90%] md:max-w-[75%] rounded-2xl px-5 py-4 shadow-md ${
                     item.role === "user"
                       ? "bg-blue-600 text-white"
                       : "bg-white border"
@@ -161,53 +141,111 @@ function App() {
                   </div>
 
                   {item.role === "assistant" &&
-                    item.source &&
-                    item.source.length > 0 && (
-                      <div className="mt-6">
-                        <h3 className="mb-3 font-semibold">
-                          Retrieved Sources
-                        </h3>
+                  item.source &&
+                  item.source.length > 0 && (
+                    <details className="mt-6">
+                      <summary className="cursor-pointer font-semibold text-blue-600">
+                        Retrieved Sources ({item.source.length})
+                      </summary>
 
-                        <div className="space-y-3">
-                          {item.source.map(
-                            (source, srcIndex) => (
-                              <div
-                                key={srcIndex}
-                                className="rounded-xl border bg-slate-50 p-4"
-                              >
-                                <p>
-                                  <strong>Document:</strong>{" "}
-                                  {source.document}
-                                </p>
+                      <div className="space-y-3 mt-4">
+                        {item.source.map((source, srcIndex) => (
+                          <details
+                            key={srcIndex}
+                            className="rounded-xl border bg-slate-50"
+                          >
+                            <summary className="cursor-pointer px-4 py-3 font-medium text-sm md:text-base">
+                              {source.document} • Chunk {source.chunk_index} • Score{" "}
+                              {source.score.toFixed(3)}
+                            </summary>
 
-                                <p>
-                                  <strong>Chunk:</strong>{" "}
-                                  {source.chunk_index}
-                                </p>
-
-                                <p>
-                                  <strong>Score:</strong>{" "}
-                                  {source.score.toFixed(3)}
-                                </p>
-
-                                <hr className="my-3" />
-
-                                <p className="whitespace-pre-wrap text-xs text-gray-700">
-                                  {source.text}
-                                </p>
-                              </div>
-                            )
-                          )}
-                        </div>
+                            <div className="border-t p-4">
+                              <p className="whitespace-pre-wrap text-gray-700">
+                                {source.text}
+                              </p>
+                            </div>
+                          </details>
+                        ))}
                       </div>
-                    )}
+                    </details>
+                )}
+
                 </div>
               </div>
             ))
           )}
+          {loading && (
+            <div className="flex justify-start mb-6">
+              <div className="bg-white border rounded-2xl px-5 py-4 shadow-md">
+                <p className="text-sm font-semibold text-gray-500 mb-3">
+                  AI
+                </p>
 
+                <div className="flex gap-2">
+                  <span className="w-2 h-2 rounded-full bg-gray-400 animate-bounce"></span>
+
+                  <span
+                    className="w-2 h-2 rounded-full bg-gray-400 animate-bounce"
+                    style={{ animationDelay: "0.15s" }}
+                  ></span>
+
+                  <span
+                    className="w-2 h-2 rounded-full bg-gray-400 animate-bounce"
+                    style={{ animationDelay: "0.3s" }}
+                  ></span>
+                </div>
+              </div>
+            </div>
+          )}
           <div ref={chatEndRef}></div>
         </div>
+
+        {/* Form */}
+        <div className="border-t bg-white p-4 shrink-0">
+        <form onSubmit={handleUserQuestion} className="flex gap-3 items-center">
+          {error && (
+            <div className="mb-3 rounded-lg border border-red-300 bg-red-100 px-4 py-3 text-red-700">
+              {error}
+            </div>
+          )}
+          <input
+            type="text"
+            placeholder="Ask anything about the resume..."
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            className="
+              flex-1
+              rounded-xl
+              border
+              border-gray-300
+              px-4
+              py-3
+              focus:outline-none
+              focus:ring-2
+              focus:ring-blue-500
+            "
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="
+              rounded-xl
+              bg-blue-600
+              px-6
+              py-3
+              text-white
+              font-medium
+              hover:bg-blue-700
+              disabled:bg-gray-400
+              transition
+            "
+          >
+            Ask
+          </button>
+        </form>
+        </div>
+
       </div>
     </div>
   );
