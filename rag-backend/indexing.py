@@ -2,11 +2,11 @@ from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
 import chromadb
 
-DB_PATH = "./resume_db"
-COLLECTION_NAME = "my_resume_vectors"
+from config import DB_PATH
+from config import COLLECTION_NAME
 
-MODEL_NAME = "all-MiniLM-L6-v2"
-PDF_PATH = "Resume.pdf"
+from config import MODEL_NAME
+from config import PDF_PATH
 
 
 def create_chunks(text: str, chunk_size: int = 400, overlap: int = 100) -> list[str]:
@@ -25,10 +25,10 @@ print("Reading Resume...")
 
 reader = PdfReader(PDF_PATH)
 
-full_doc_text = ""
-
-for page in reader.pages:
-    full_doc_text += page.extract_text() + "\n"
+full_doc_text = "\n".join(
+    page.extract_text() or ""
+    for page in reader.pages
+)
 
 print(f"{len(full_doc_text)} characters extracted.")
 
@@ -49,8 +49,8 @@ client = chromadb.PersistentClient(path=DB_PATH)
 
 try:
     client.delete_collection(COLLECTION_NAME)
-except Exception:
-    pass
+except Exception as e:
+    print(e)
 
 collection = client.create_collection(COLLECTION_NAME)
 

@@ -94,7 +94,7 @@ function App() {
 
 
         {/* Chat Area */}
-        <div className="flex-1 border-t bg-slate-50 p-6 h-[500px] overflow-y-auto">
+        <div className="flex-1 border-t bg-slate-50 p-6 h-125 overflow-y-auto">
           {message.length === 0 ? (
             <div className="flex h-full items-center justify-center">
               <div className="text-center">

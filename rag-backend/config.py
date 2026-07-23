@@ -1,0 +1,11 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+MODEL_NAME = os.getenv("MODEL_NAME")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME")
+DB_PATH = os.getenv("DB_PATH")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+DEBUG=True
