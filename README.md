@@ -23,7 +23,7 @@
 
 ## Overview
 
-### Problem
+### Motivation
 
 Recruiters and hiring managers often skim long resumes and miss details. Generic LLM chatbots can also **hallucinate** skills, projects, or experience that are not on the document.
 
@@ -41,7 +41,7 @@ This project indexes a **resume PDF** into a local vector database and uses **se
 
 | Layer | Stack |
 |-------|--------|
-| Frontend | React 19, Vite, Tailwind CSS (`@tailwindcss/vite`), React Markdown |
+| Frontend | React, Vite, Tailwind CSS (`@tailwindcss/vite`), React Markdown |
 | Backend | Flask, Flask-CORS |
 | Embeddings | Sentence Transformers (`all-MiniLM-L6-v2`, loaded locally) |
 | Vector DB | ChromaDB (`PersistentClient`) |
@@ -50,7 +50,7 @@ This project indexes a **resume PDF** into a local vector database and uses **se
 
 ### Main capabilities
 
-- Chat UI with conversation memory (last 6 turns sent to the API)
+- Chat UI with conversation history 
 - Markdown-rendered assistant answers
 - Expandable **retrieved sources** with chunk index, distance score, and chunk text
 - Structured logging and per-stage latency logging on the server
@@ -68,7 +68,7 @@ This project indexes a **resume PDF** into a local vector database and uses **se
 | Local embeddings | ✅ | `local_files_only=True` at query time |
 | ChromaDB | ✅ | Persistent store under `DB_PATH` |
 | Semantic search | ✅ | `collection.query` with query embeddings |
-| Conversation memory | ✅ | Frontend sends `history`; backend formats it in the prompt |
+| Conversation history | ✅ | Frontend sends `history`; backend formats it in the prompt |
 | Prompt engineering | ✅ | System instruction + structured user prompt |
 | Markdown responses | ✅ | `react-markdown` in `App.jsx` |
 | Source attribution | ✅ | `sources` array in API response |
@@ -109,7 +109,7 @@ This project indexes a **resume PDF** into a local vector database and uses **se
 
 | Category | Technology |
 |----------|------------|
-| **Frontend** | React 19, Vite 8 |
+| **Frontend** | React, Vite  |
 | **Backend** | Flask, Flask-CORS |
 | **Embedding model** | `all-MiniLM-L6-v2` (Sentence Transformers) |
 | **Vector database** | ChromaDB (persistent local client) |
@@ -163,7 +163,7 @@ rag-project/
 │   ├── config.py              # Env-backed settings (TOP_K, chunking, etc.)
 │   ├── indexing.py            # One-off PDF → ChromaDB indexer
 │   ├── logger.py              # Logging configuration
-│   ├── requirements.txt       # Python deps (populate before install)
+│   ├── requirements.txt       # Pinned Python dependencies
 │   ├── .env                   # Secrets & paths (gitignored)
 │   ├── exceptions/
 │   │   └── custom_exceptions.py
@@ -210,11 +210,13 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-Install Python packages (inferred from imports; `requirements.txt` is empty in the repo—use):
+Install pinned dependencies:
 
 ```bash
-pip install flask flask-cors python-dotenv pypdf sentence-transformers chromadb google-genai
+pip install -r requirements.txt
 ```
+
+Core runtime packages include **Flask**, **flask-cors**, **python-dotenv**, **pypdf**, **sentence-transformers**, **chromadb**, and **google-genai** (see `requirements.txt` for full pinned versions).
 
 Place your resume PDF in `rag-backend/` (or set an absolute path in `.env`).
 
@@ -231,7 +233,7 @@ GEMINI_MODEL=gemini-3.1-flash-lite
 PDF_PATH=Resume.pdf
 ```
 
-> **Note:** `indexing.py` imports `PDF_PATH` from `config.py`. Ensure `PDF_PATH = os.getenv("PDF_PATH")` is defined in `config.py` so indexing runs correctly.
+`PDF_PATH` is loaded in `config.py` via `os.getenv("PDF_PATH")` and used by `indexing.py` when building the vector index.
 
 ### 4. Index the resume
 
@@ -349,7 +351,7 @@ Ask a question against the indexed resume.
 | 3. Embedding | Sentence Transformers | Encode each chunk; store vectors in Chroma |
 | 4. Storage | ChromaDB | IDs `chunk_{i}`, metadata `document`, `chunk_index` |
 | 5. Retrieval | `rag_services.ask_question` | Encode query; `n_results=TOP_K` (**5**) |
-| 6. Prompt construction | `prompt_builder` + `build_history` | Inject history, context, and question |
+| 6. Prompt construction | `prompt_builder(conversation, retrieved_context, question)` + `build_history` | Inject history, context, and question in order |
 | 7. Gemini | `google.genai` | `generate_content` with system instruction, `temperature=0.2` |
 | 8. Answer | Flask + React | JSON `{ answer, sources }` → Markdown UI |
 
@@ -371,10 +373,10 @@ Defined in `rag_services.py` as `system_instruction`:
 
 ### User prompt structure
 
-The dynamic prompt includes labeled sections:
+The dynamic prompt is built with `prompt_builder(history, retrieved_context, question)` and includes labeled sections:
 
 1. **Rules** (grounding, trust retrieved context over history when they conflict)
-2. **Conversation history** (formatted `Role : content` lines)
+2. **Conversation history** (formatted `Role : content` lines from `build_history`)
 3. **Retrieved resume context** (joined chunk texts)
 4. **Current question**
 5. **Answer** (model completion)
@@ -385,7 +387,7 @@ The dynamic prompt includes labeled sections:
 - Temperature is low (**0.2**) to reduce creative drift.
 - Sources are returned to the client for transparency.
 
-### Hallucination prevention
+### Hallucination mitigation
 
 - Explicit refusal template when context lacks the answer
 - System + user rules repeated at both instruction and prompt level
@@ -428,9 +430,8 @@ These are **not** implemented today; they are sensible next steps:
 - User authentication and per-user document stores
 - Docker Compose for backend + frontend
 - Cloud deployment (e.g. Render, Railway, GCP Cloud Run)
-- Populate `requirements.txt` and pin dependency versions
 - Health check endpoint (`GET /health`)
-- Fix prompt argument ordering and handle empty retrieval with a proper JSON error
+- Return a structured JSON error when vector search yields no matching chunks (instead of an empty response body)
 
 ---
 
