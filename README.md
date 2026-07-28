@@ -11,13 +11,32 @@
 
 ---
 
-## Hero
+# Hero
 
-| | |
-|---|---|
-| **Project logo** | `assets/logo.png` *(placeholder)* |
-| **Architecture diagram** | `assets/architecture.png` *(placeholder)* |
-| **Demo GIF** | `assets/demo.gif` *(placeholder)* |
+<p align="center">
+  <img src="assets/logo.png" alt="Resume RAG Assistant Logo" width="180">
+</p>
+
+<p align="center">
+  <b>Resume RAG Assistant</b><br>
+  A Retrieval-Augmented Generation chatbot that answers questions grounded in your indexed resume.
+</p>
+
+---
+
+## Architecture
+
+<p align="center">
+  <img src="assets/architecture.png" alt="Architecture Diagram" width="100%">
+</p>
+
+---
+
+## Demo
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Application Demo" width="100%">
+</p>
 
 ---
 
@@ -85,19 +104,6 @@ This project indexes a **resume PDF** into a local vector database and uses **se
 
 ---
 
-## Screenshots
-
-> Add captures under `assets/` and replace paths when ready.
-
-| Screen | Preview |
-|--------|---------|
-| Home / empty chat | ![Home](assets/home.png) |
-| Chat with answer | ![Chat](assets/chat.png) |
-| Retrieved sources | ![Sources](assets/sources.png) |
-| Error state | ![Error](assets/error.png) |
-
----
-
 ## Demo
 
 - **Demo GIF:** `assets/demo.gif` *(placeholder)*
@@ -156,6 +162,10 @@ Run `python indexing.py` from `rag-backend/` after placing your PDF and configur
 
 ```text
 rag-project/
+├── assets
+│   ├── architecture.png
+│   ├── demo.gif
+│   ├── logo.png
 ├── .gitignore
 ├── README.md
 ├── rag-backend/
@@ -466,7 +476,7 @@ Use these ATS-friendly bullets on a resume or LinkedIn:
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) *(add file if not present)*.
+MIT License. See [LICENSE](LICENSE) 
 
 ---
 
@@ -474,9 +484,9 @@ MIT License. See [LICENSE](LICENSE) *(add file if not present)*.
 
 | | |
 |---|---|
-| **LinkedIn** | [Your LinkedIn URL](https://linkedin.com/in/your-profile) |
+| **LinkedIn** | [Your LinkedIn URL](https://www.linkedin.com/in/vivek-kushwaha-59961828b) |
 | **GitHub** | [@notVivekG](https://github.com/notVivekG) |
-| **Email** | your.email@example.com |
+| **Email** | notvivekkushwaha@gmail.com |
 
 ---
 
