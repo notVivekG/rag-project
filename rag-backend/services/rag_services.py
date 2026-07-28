@@ -181,7 +181,7 @@ def ask_question(question: str, history: list) -> dict:
 
     conversation = build_history(history)
 
-    dynamic_prompt = prompt_builder(retrieved_context, question, conversation)
+    dynamic_prompt = prompt_builder(conversation, retrieved_context, question)
 
     prompt_time = (
         time.perf_counter() - prompt_start
