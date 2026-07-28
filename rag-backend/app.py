@@ -5,9 +5,7 @@ from services.rag_services import ask_question
 from logger import logger
 from config import DEBUG
 
-from exceptions.custom_exceptions import (
-    APIError,
-)
+from exceptions.custom_exceptions import (APIError)
 
 # Initialize the Flask application
 app = Flask(__name__)
@@ -32,12 +30,14 @@ def query():
             return jsonify({
                 "error" : "Question is required"
             }), 400
+
+        history = data.get("history", [])
         
         logger.info(
             "POST /api/query"
         )
 
-        result = ask_question(question)
+        result = ask_question(question, history)
 
         return jsonify(result), 200
     

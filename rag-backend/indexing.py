@@ -2,14 +2,16 @@ from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
 import chromadb
 
-from config import DB_PATH
-from config import COLLECTION_NAME
+from config import (
+    DB_PATH,
+    COLLECTION_NAME,
+    MODEL_NAME,
+    PDF_PATH,
+    CHUNK_OVERLAP,
+    CHUNK_SIZE,
+)
 
-from config import MODEL_NAME
-from config import PDF_PATH
-
-
-def create_chunks(text: str, chunk_size: int = 400, overlap: int = 100) -> list[str]:
+def create_chunks(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
     chunks = []
     start = 0
 

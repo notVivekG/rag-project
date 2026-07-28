@@ -28,7 +28,12 @@ function App() {
       setError("");
       setLoading(true);
 
-      const data = await askQuestion(question);
+      const history = message.slice(-6);
+
+      const data = await askQuestion(
+          question,
+          history
+      );
 
       setMessage((previous) => [
         ...previous,

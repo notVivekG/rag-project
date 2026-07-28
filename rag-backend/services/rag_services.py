@@ -13,6 +13,8 @@ from config import (
     COLLECTION_NAME,
     GEMINI_MODEL,
     GEMINI_API_KEY,
+    TOP_K,
+    TEMPERATURE,
 )
 
 from exceptions.custom_exceptions import (
@@ -44,31 +46,71 @@ logger.info(
     collection.count(),
 )
 
-system_instruction = (
-    "You are an AI Resume Assistant.\n"
-    "Answer ONLY using the provided context.\n"
-    "Do not add, assume, or infer information that is not present in the context.\n"
-    "Format the answer in Markdown using headings, bullet points, or tables whenever appropriate.\n"
-    "If the answer cannot be found in the context, reply exactly:\n"
-    "'I am sorry, but that information is not available in the provided document.'"
-)
-
-def prompt_builder(retrieved_context, question):
-    prompt = f"""
-Context:
--------------------------
-{retrieved_context}
--------------------------
-
-User Question:
-{question}
-
-Answer:
+system_instruction = """
+You are an AI Resume Assistant.
+Always answer using ONLY the retrieved resume context.
+The conversation history exists only to resolve references such as "it", "they", "that", "those", "which one", etc.
+Never invent skills, projects, education, certifications, or experience.
+If the information cannot be found in the retrieved context, reply exactly:
+"I am sorry, but that information is not available in the provided document."
+Keep answers concise.
+Avoid repeating the retrieved context.
+Use Markdown formatting.
 """
 
-    return prompt
+def prompt_builder(history, retrieved_context, question):
 
-def ask_question(question):
+    return f"""
+You are an AI Resume Assistant.
+Your task is to answer ONLY using the retrieved resume context.
+
+==============================
+RULES
+==============================
+
+1. Use Conversation History to understand follow-up questions.
+2. Use Retrieved Resume Context as the ONLY source of truth.
+3. If Conversation History and Retrieved Context appear different,
+always trust the Retrieved Context.
+4. Answer ONLY what the user asked.
+Do not include extra information.
+5. If the answer is not present in the retrieved context, reply exactly:
+"I am sorry, but that information is not available in the provided document."
+6. Format answers using Markdown.
+
+==============================
+Conversation History
+==============================
+
+{history}
+
+==============================
+Retrieved Resume Context
+==============================
+
+{retrieved_context}
+
+==============================
+Current Question
+==============================
+
+{question}
+
+==============================
+Answer
+==============================
+"""
+
+def build_history(history):
+    conversation = []
+    for message in history:
+        role = message["role"].capitalize()
+        conversation.append(
+            f"{role} : {message['content']}"
+        )
+    return "\n".join(conversation)
+
+def ask_question(question: str, history: list) -> dict:
 
     logger.info(
         "Question received: %s",
@@ -95,7 +137,7 @@ def ask_question(question):
     try:
         result = collection.query(
             query_embeddings=[query_vector],
-            n_results=5,
+            n_results=TOP_K,
             include=["documents", "distances", "metadatas"]
         )
 
@@ -137,7 +179,9 @@ def ask_question(question):
 
     prompt_start = time.perf_counter()
 
-    dynamic_prompt = prompt_builder(retrieved_context, question)
+    conversation = build_history(history)
+
+    dynamic_prompt = prompt_builder(retrieved_context, question, conversation)
 
     prompt_time = (
         time.perf_counter() - prompt_start
@@ -156,7 +200,7 @@ def ask_question(question):
             contents=dynamic_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=system_instruction,
-                temperature=0.2
+                temperature=TEMPERATURE,
             )
         )
 
