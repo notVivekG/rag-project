@@ -484,7 +484,7 @@ MIT License. See [LICENSE](LICENSE)
 
 | | |
 |---|---|
-| **LinkedIn** | [Your LinkedIn URL](https://www.linkedin.com/in/vivek-kushwaha-59961828b) |
+| **LinkedIn** | [LinkedIn](https://www.linkedin.com/in/vivek-kushwaha-59961828b) |
 | **GitHub** | [@notVivekG](https://github.com/notVivekG) |
 | **Email** | notvivekkushwaha@gmail.com |
 
